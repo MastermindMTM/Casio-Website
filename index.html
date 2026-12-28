@@ -17,13 +17,34 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
-    <!-- Fixed Background Grid & LED Night-Mode Dimmer -->
+    <!-- Fixed Background Grid, Cursor Spotlight & LED Night-Mode Dimmer -->
     <div class="bg-grid" aria-hidden="true"></div>
+    <div class="cursor-spotlight" id="cursor-spotlight" aria-hidden="true"></div>
     <div class="led-dim-backdrop" id="led-dim-backdrop" aria-hidden="true"></div>
     <div class="amber-ambient-glow" id="amber-ambient-glow" aria-hidden="true"></div>
 
     <!-- Fixed Full-Viewport 3D Canvas -->
     <canvas id="watch-canvas" aria-label="Interactive 3D Casio AE-1200WH watch"></canvas>
+
+    <!-- Phosphor Mouse Trail & Sonar Ripple Overlay -->
+    <canvas id="mouse-trail-canvas" class="mouse-trail-canvas" aria-hidden="true"></canvas>
+
+    <!-- Precision Horology Reticle Follower -->
+    <div id="cursor-reticle" class="cursor-reticle" aria-hidden="true">
+      <svg class="reticle-bezel" viewBox="0 0 48 48" fill="none">
+        <circle class="reticle-ring" cx="24" cy="24" r="18" />
+        <circle class="reticle-ring-dashed" cx="24" cy="24" r="13.5" />
+        <circle class="reticle-core" cx="24" cy="24" r="2.1" />
+        <g class="reticle-ticks">
+          <line x1="24" y1="2.5" x2="24" y2="7" />
+          <line x1="24" y1="41" x2="24" y2="45.5" />
+          <line x1="2.5" y1="24" x2="7" y2="24" />
+          <line x1="41" y1="24" x2="45.5" y2="24" />
+        </g>
+      </svg>
+      <span class="reticle-brackets" aria-hidden="true"></span>
+      <span class="reticle-telemetry"></span>
+    </div>
 
     <!-- Floating Tooltip for 3D Watch Pushers -->
     <div id="watch-tooltip" class="watch-tooltip" role="status" aria-live="polite"></div>

@@ -51,6 +51,10 @@ export class SceneManager {
     this.fillLight.position.set(-4.0, -4.0, 5.0);
     this.scene.add(this.fillLight);
 
+    // Base studio light positions for dynamic mouse-follow specular glint
+    this.baseKeyPos = this.keyLight.position.clone();
+    this.baseRimPos = this.rimLight.position.clone();
+
     // Base intensities for smooth night-dimming during LED showcase
     this.baseLights = {
       hemi: 0.55,
@@ -90,6 +94,20 @@ export class SceneManager {
     this.rimLight.intensity = this.baseLights.rim * (1 - ledIntensity * 0.55);
     this.fillLight.intensity = this.baseLights.fill * factor;
     this.scene.environmentIntensity = this.baseLights.envIntensity * (1 - ledIntensity * 0.72);
+  }
+
+  setPointerParallax(nx, ny) {
+    // Subtly sweep key & rim lights with the cursor for live metallic & crystal reflections
+    this.keyLight.position.set(
+      this.baseKeyPos.x + nx * 2.4,
+      this.baseKeyPos.y - ny * 1.9,
+      this.baseKeyPos.z
+    );
+    this.rimLight.position.set(
+      this.baseRimPos.x - nx * 1.8,
+      this.baseRimPos.y + ny * 1.4,
+      this.baseRimPos.z
+    );
   }
 
   resize() {

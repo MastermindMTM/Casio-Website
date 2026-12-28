@@ -5,6 +5,7 @@ import { SceneManager } from './scene/sceneManager.js';
 import { WatchInteraction } from './scene/interaction.js';
 import { ScrollDirector } from './scene/scrollDirector.js';
 import { ShowcaseControls } from './ui/controls.js';
+import { MouseFollower } from './ui/mouseFollower.js';
 
 async function init() {
   const canvas = document.getElementById('watch-canvas');
@@ -45,13 +46,17 @@ async function init() {
   // Wire on-page controls
   controls = new ShowcaseControls(watchState, interaction, scrollDirector);
 
+  // Wire precision mouse-follow reticle, phosphor trail, card glare & 3D parallax
+  const mouseFollower = new MouseFollower(watchState, watchRig, interaction);
+
   // Expose minimal debug handle for automated inspection/testing
   window.__CASIO_SHOWCASE__ = {
     watchState,
     watchRig,
     sceneManager,
     interaction,
-    scrollDirector
+    scrollDirector,
+    mouseFollower
   };
 
   // Main animation loop
@@ -71,6 +76,10 @@ async function init() {
     watchRig.updateLed(watchState.ledIntensity);
     watchRig.update(dt);
     sceneManager.setDimFactor(watchState.ledIntensity);
+
+    mouseFollower.update(dt, elapsedSec);
+    interaction.setPointerParallax(mouseFollower.normX, mouseFollower.normY);
+    sceneManager.setPointerParallax(mouseFollower.normX, mouseFollower.normY);
 
     scrollDirector.update(dt, elapsedSec);
     interaction.update(dt);

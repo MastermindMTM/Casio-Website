@@ -18,6 +18,12 @@ export class WatchInteraction {
     this.currentRotX = 0;
     this.currentRotY = 0;
 
+    // Subtle mouse-follow 3D watch tilt (never affects manual drag offset)
+    this.parallaxTargetX = 0;
+    this.parallaxTargetY = 0;
+    this.parallaxRotX = 0;
+    this.parallaxRotY = 0;
+
     this.isDragging = false;
     this.dragMoved = false;
     this.activePointerId = null;
@@ -201,13 +207,28 @@ export class WatchInteraction {
     return Math.abs(this.targetRotX) > 0.03 || Math.abs(this.targetRotY) > 0.03;
   }
 
+  setPointerParallax(nx, ny) {
+    // Gently angle the watch toward the pointer when not actively dragging
+    if (this.isDragging) {
+      this.parallaxTargetX = 0;
+      this.parallaxTargetY = 0;
+    } else {
+      this.parallaxTargetY = nx * 0.11;
+      this.parallaxTargetX = ny * 0.075;
+    }
+  }
+
   update(dt) {
     const smooth = 1 - Math.exp(-dt * 11);
     this.currentRotX += (this.targetRotX - this.currentRotX) * smooth;
     this.currentRotY += (this.targetRotY - this.currentRotY) * smooth;
 
-    this.sceneManager.watchUserPivot.rotation.x = this.currentRotX;
-    this.sceneManager.watchUserPivot.rotation.y = this.currentRotY;
+    const parallaxSmooth = 1 - Math.exp(-dt * 7.5);
+    this.parallaxRotX += (this.parallaxTargetX - this.parallaxRotX) * parallaxSmooth;
+    this.parallaxRotY += (this.parallaxTargetY - this.parallaxRotY) * parallaxSmooth;
+
+    this.sceneManager.watchUserPivot.rotation.x = this.currentRotX + this.parallaxRotX;
+    this.sceneManager.watchUserPivot.rotation.y = this.currentRotY + this.parallaxRotY;
   }
 
   _showTooltip(text, x, y) {
