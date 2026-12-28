@@ -43,8 +43,10 @@ async function init() {
     if (controls) controls.setActiveSection(sectionId);
   });
 
-  // Wire on-page controls
-  controls = new ShowcaseControls(watchState, interaction, scrollDirector);
+  // Wire on-page controls (including Dark / Light theme switching)
+  controls = new ShowcaseControls(watchState, interaction, scrollDirector, (theme) => {
+    sceneManager.setTheme(theme);
+  });
 
   // Wire precision mouse-follow reticle, phosphor trail, card glare & 3D parallax
   const mouseFollower = new MouseFollower(watchState, watchRig, interaction);
@@ -56,7 +58,8 @@ async function init() {
     sceneManager,
     interaction,
     scrollDirector,
-    mouseFollower
+    mouseFollower,
+    setTheme: (theme) => controls.setTheme(theme)
   };
 
   // Main animation loop

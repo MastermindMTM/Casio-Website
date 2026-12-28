@@ -55,7 +55,8 @@ export class SceneManager {
     this.baseKeyPos = this.keyLight.position.clone();
     this.baseRimPos = this.rimLight.position.clone();
 
-    // Base intensities for smooth night-dimming during LED showcase
+    // Base intensities for smooth night-dimming during LED showcase (adjusted per dark/light theme)
+    this.theme = 'dark';
     this.baseLights = {
       hemi: 0.55,
       key: 1.85,
@@ -84,6 +85,37 @@ export class SceneManager {
   attachWatch(watchRoot) {
     this.watchUserPivot.clear();
     this.watchUserPivot.add(watchRoot);
+  }
+
+  setTheme(theme) {
+    this.theme = theme === 'light' ? 'light' : 'dark';
+    if (this.theme === 'light') {
+      // Bright daylight studio lighting for crisp steel & matte bezel contrast on light canvas
+      this.baseLights = {
+        hemi: 0.92,
+        key: 2.1,
+        rim: 0.95,
+        fill: 0.85,
+        envIntensity: 1.02
+      };
+      this.hemiLight.color.setHex(0xffffff);
+      this.hemiLight.groundColor.setHex(0xc8d2e0);
+      this.rimLight.color.setHex(0x9bc4f2);
+      this.renderer.toneMappingExposure = 1.08;
+    } else {
+      // Moody dark studio lighting
+      this.baseLights = {
+        hemi: 0.55,
+        key: 1.85,
+        rim: 1.15,
+        fill: 0.55,
+        envIntensity: 0.85
+      };
+      this.hemiLight.color.setHex(0xdce8ff);
+      this.hemiLight.groundColor.setHex(0x10141c);
+      this.rimLight.color.setHex(0x7cb8ff);
+      this.renderer.toneMappingExposure = 1.12;
+    }
   }
 
   setDimFactor(ledIntensity) {

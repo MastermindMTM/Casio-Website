@@ -6,13 +6,16 @@ import {
 } from '../watch/watchState.js';
 
 export class ShowcaseControls {
-  constructor(watchState, interaction, scrollDirector) {
+  constructor(watchState, interaction, scrollDirector, onThemeChange) {
     this.watchState = watchState;
     this.interaction = interaction;
     this.scrollDirector = scrollDirector;
+    this.onThemeChange = onThemeChange;
 
     // Cache DOM elements
     this.hudLiveReadout = document.getElementById('hud-live-readout');
+    this.btnThemeToggle = document.getElementById('btn-theme-toggle');
+    this.themeToggleLabel = document.getElementById('theme-toggle-label');
     this.btnResetView = document.getElementById('btn-reset-view');
     this.cityGrid = document.getElementById('city-grid');
     this.wtCityName = document.getElementById('wt-city-name');
@@ -49,7 +52,54 @@ export class ShowcaseControls {
     this._buildCityButtons();
     this._buildTimerPresets();
     this._bindEvents();
+    this._initTheme();
     this.syncStaticUI();
+  }
+
+  _initTheme() {
+    let initial = document.documentElement.getAttribute('data-theme');
+    if (initial !== 'light' && initial !== 'dark') {
+      try {
+        initial = localStorage.getItem('casio-royale-theme') || 'dark';
+      } catch {
+        initial = 'dark';
+      }
+    }
+    this.setTheme(initial === 'light' ? 'light' : 'dark', false);
+  }
+
+  setTheme(theme, persist = true) {
+    const mode = theme === 'light' ? 'light' : 'dark';
+    this.theme = mode;
+    document.documentElement.setAttribute('data-theme', mode);
+
+    if (persist) {
+      try {
+        localStorage.setItem('casio-royale-theme', mode);
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+    }
+
+    if (this.btnThemeToggle) {
+      const isLight = mode === 'light';
+      this.btnThemeToggle.setAttribute('aria-pressed', String(isLight));
+      this.btnThemeToggle.setAttribute(
+        'aria-label',
+        isLight ? 'Switch to dark mode' : 'Switch to light mode'
+      );
+      if (this.themeToggleLabel) {
+        this.themeToggleLabel.textContent = isLight ? 'DARK' : 'LIGHT';
+      }
+    }
+
+    if (this.onThemeChange) {
+      this.onThemeChange(mode);
+    }
+  }
+
+  toggleTheme() {
+    this.setTheme(this.theme === 'light' ? 'dark' : 'light');
   }
 
   _buildCityButtons() {
@@ -93,6 +143,12 @@ export class ShowcaseControls {
   }
 
   _bindEvents() {
+    if (this.btnThemeToggle) {
+      this.btnThemeToggle.addEventListener('click', () => {
+        this.toggleTheme();
+      });
+    }
+
     this.btnResetView.addEventListener('click', () => {
       this.interaction.resetRotation();
       if (this.scrollDirector) {

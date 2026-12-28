@@ -308,10 +308,20 @@ export class MouseFollower {
     ctx.clearRect(0, 0, w, h);
 
     const led = this.watchState ? this.watchState.ledIntensity : 0;
-    // Blend from cool LCD sage (179,194,160) toward warm amber LED (255,156,42)
-    const sageR = Math.round(179 + (255 - 179) * led);
-    const sageG = Math.round(194 + (156 - 194) * led);
-    const sageB = Math.round(160 + (42 - 160) * led);
+    const isLight =
+      document.documentElement.getAttribute('data-theme') === 'light' && led < 0.25;
+
+    // Blend base trail palette from dark-mode sage or light-mode horology olive toward amber LED
+    const baseR = isLight ? 56 : 179;
+    const baseG = isLight ? 80 : 194;
+    const baseB = isLight ? 50 : 160;
+    const amberR = isLight ? 212 : 255;
+    const amberG = isLight ? 106 : 156;
+    const amberB = isLight ? 0 : 42;
+
+    const sageR = Math.round(baseR + (amberR - baseR) * led);
+    const sageG = Math.round(baseG + (amberG - baseG) * led);
+    const sageB = Math.round(baseB + (amberB - baseB) * led);
 
     // 1. Decay & draw luminous tapered ribbon trail
     for (let i = this.trail.length - 1; i >= 0; i--) {
@@ -337,7 +347,7 @@ export class MouseFollower {
         ctx.lineWidth = 1.0 + ratio * 3.0;
         ctx.strokeStyle =
           led > 0.25 || ratio > 0.62
-            ? `rgba(255, 156, 42, ${alpha.toFixed(3)})`
+            ? `rgba(${amberR}, ${amberG}, ${amberB}, ${alpha.toFixed(3)})`
             : `rgba(${sageR}, ${sageG}, ${sageB}, ${alpha.toFixed(3)})`;
         ctx.stroke();
       }
@@ -360,7 +370,7 @@ export class MouseFollower {
       const sz = s.size * (0.55 + s.life * 0.45);
       ctx.fillStyle =
         s.isAmber || led > 0.35
-          ? `rgba(255, 174, 68, ${alpha.toFixed(3)})`
+          ? `rgba(${amberR}, ${Math.min(255, amberG + 18)}, ${Math.min(255, amberB + 24)}, ${alpha.toFixed(3)})`
           : `rgba(${sageR}, ${sageG}, ${sageB}, ${alpha.toFixed(3)})`;
       ctx.fillRect(s.x - sz * 0.5, s.y - sz * 0.5, sz, sz);
     }
@@ -379,7 +389,7 @@ export class MouseFollower {
 
       const strokeColor =
         r.isAccent || led > 0.3
-          ? `rgba(255, 156, 42, ${alpha.toFixed(3)})`
+          ? `rgba(${amberR}, ${amberG}, ${amberB}, ${alpha.toFixed(3)})`
           : `rgba(${sageR}, ${sageG}, ${sageB}, ${alpha.toFixed(3)})`;
 
       ctx.beginPath();
