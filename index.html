@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Casio AE-1200WH "Casio Royale" — 3D Interactive Showcase</title>
+    <meta
+      name="description"
+      content="Interactive 3D web showcase of the iconic Casio AE-1200WH World Time digital watch featuring live LCD display, amber LED illuminator, stopwatch, and countdown timer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Fixed Background Grid & LED Night-Mode Dimmer -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="led-dim-backdrop" id="led-dim-backdrop" aria-hidden="true"></div>
+    <div class="amber-ambient-glow" id="amber-ambient-glow" aria-hidden="true"></div>
+
+    <!-- Fixed Full-Viewport 3D Canvas -->
+    <canvas id="watch-canvas" aria-label="Interactive 3D Casio AE-1200WH watch"></canvas>
+
+    <!-- Floating Tooltip for 3D Watch Pushers -->
+    <div id="watch-tooltip" class="watch-tooltip" role="status" aria-live="polite"></div>
+
+    <!-- Fixed Minimal Retro-Digital Top Bar -->
+    <header class="top-bar">
+      <div class="brand-tag" data-ui-interactive>
+        <span class="status-dot"></span>
+        <span class="brand-code">AE-1200WH</span>
+        <span class="brand-sep">//</span>
+        <span class="brand-sub">MODULE 3299</span>
+      </div>
+
+      <div class="top-bar-right">
+        <div class="live-pill" id="hud-live-readout" aria-live="off">WT · TYO 00:00:00</div>
+        <button
+          id="btn-reset-view"
+          class="btn-ghost-sm hidden"
+          type="button"
+          title="Reset manual watch angle"
+        >
+          ↺ Reset View
+        </button>
+      </div>
+    </header>
+
+    <!-- Vertical Section Navigation Dots -->
+    <nav class="section-nav" aria-label="Showcase sections" data-ui-interactive>
+      <a href="#section-hero" class="nav-dot active" data-section="hero" aria-label="Hero">
+        <span class="nav-label">01 HERO</span>
+      </a>
+      <a href="#section-world-time" class="nav-dot" data-section="worldTime" aria-label="World Time">
+        <span class="nav-label">02 WORLD TIME</span>
+      </a>
+      <a href="#section-led" class="nav-dot" data-section="led" aria-label="LED Light">
+        <span class="nav-label">03 LED LIGHT</span>
+      </a>
+      <a href="#section-chrono" class="nav-dot" data-section="chrono" aria-label="Stopwatch and Timer">
+        <span class="nav-label">04 CHRONO</span>
+      </a>
+      <a href="#section-durability" class="nav-dot" data-section="durability" aria-label="Durability">
+        <span class="nav-label">05 DURABILITY</span>
+      </a>
+    </nav>
+
+    <!-- Scrollable Showcase Sections -->
+    <main class="sections-container">
+      <!-- SECTION 1: HERO -->
+      <section id="section-hero" class="showcase-section align-left">
+        <div class="section-card hero-card" data-ui-interactive>
+          <div class="eyebrow">
+            <span class="tag-chip">WORLD TIME</span>
+            <span class="tag-meta">45.0 × 42.1 × 12.5 MM</span>
+          </div>
+          <h1 class="hero-title">
+            Casio<br />
+            <span class="accent-text">Royale</span>
+          </h1>
+          <p class="lead-copy">
+            The cult-classic <strong>AE-1200WH</strong> digital tool watch. Quad-window LCD architecture,
+            31 global time zones, warm dual-LED amber illumination, and 10-year autonomy in a timeless retro silhouette.
+          </p>
+
+          <div class="hero-specs-strip">
+            <div class="mini-stat">
+              <span class="mini-label">TIME ZONES</span>
+              <span class="mini-value">31 / 48 CITIES</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">WATER RESIST</span>
+              <span class="mini-value">100M / 10 BAR</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">BATTERY</span>
+              <span class="mini-value">10 YR CR2025</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#section-world-time" class="btn-primary">Explore Features ↓</a>
+            <span class="drag-hint">
+              <span class="drag-icon">⇄</span> Drag watch to rotate
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: WORLD TIME -->
+      <section id="section-world-time" class="showcase-section align-right">
+        <div class="section-card" data-ui-interactive>
+          <div class="eyebrow">
+            <span class="tag-chip">02 // WORLD TIME</span>
+            <span class="tag-meta" id="wt-active-offset">UTC+9</span>
+          </div>
+          <h2 class="section-title">Global Map,<br />Instant Time Zone</h2>
+          <p class="section-copy">
+            Select any city below to highlight its longitude band on the watch's pixel world map and update
+            both the digital readout and circular LC analog sub-dial in real time.
+          </p>
+
+          <div class="wt-readout-panel">
+            <div>
+              <div class="readout-caption">SELECTED CITY</div>
+              <div class="readout-city" id="wt-city-name">TOKYO (TYO)</div>
+            </div>
+            <div class="readout-clock" id="wt-live-clock">00:00:00</div>
+          </div>
+
+          <div class="city-grid" id="city-grid" role="listbox" aria-label="World Time Cities"></div>
+
+          <div class="inline-row">
+            <button id="btn-format-toggle" class="btn-secondary" type="button">
+              Format: <span id="format-label">24H</span>
+            </button>
+            <span class="micro-note">Tip: Click bottom-right 3D button (SEARCH) to cycle cities</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: LED LIGHT -->
+      <section id="section-led" class="showcase-section align-left">
+        <div class="section-card led-card" data-ui-interactive>
+          <div class="eyebrow">
+            <span class="tag-chip tag-amber">03 // ILLUMINATOR</span>
+            <span class="tag-meta">DUAL AMBER LED</span>
+          </div>
+          <h2 class="section-title">Night-Ready<br />Amber Backlight</h2>
+          <p class="section-copy">
+            Two warm amber LEDs tucked into the lower corners flood the reflective LCD with crisp nocturnal
+            contrast—without destroying your night vision.
+          </p>
+
+          <div class="led-control-box">
+            <button id="btn-led-toggle" class="btn-amber" type="button" aria-pressed="false">
+              <span class="led-indicator-dot"></span>
+              <span id="btn-led-label">Activate Amber LED</span>
+            </button>
+            <div class="led-status-line">
+              <span>ROOM AMBIANCE:</span>
+              <strong id="led-status-text">DAYLIGHT STUDIO</strong>
+            </div>
+          </div>
+
+          <p class="micro-note">
+            You can also press the top-right <strong>LIGHT</strong> pusher directly on the 3D watch.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 4: STOPWATCH & COUNTDOWN TIMER -->
+      <section id="section-chrono" class="showcase-section align-right">
+        <div class="section-card chrono-card" data-ui-interactive>
+          <div class="eyebrow">
+            <span class="tag-chip">04 // CHRONOGRAPH</span>
+            <span class="tag-meta" id="chrono-last-action">READY · CLICK 3D OR UI BUTTONS</span>
+          </div>
+          <h2 class="section-title">Stopwatch &amp;<br />Countdown Timer</h2>
+          <p class="section-copy">
+            Fully functional 1/100-second stopwatch and programmable countdown timer. Operate them directly
+            via the <strong>4 clickable 3D watch pushers</strong> or the synchronized controls below.
+          </p>
+
+          <!-- Mode Switcher Tabs -->
+          <div class="mode-tabs" role="tablist" aria-label="Chronograph Mode">
+            <button
+              id="tab-stw"
+              class="mode-tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-mode="STW"
+            >
+              STOPWATCH (STW)
+            </button>
+            <button
+              id="tab-tmr"
+              class="mode-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-mode="TMR"
+            >
+              COUNTDOWN (TMR)
+            </button>
+          </div>
+
+          <!-- Stopwatch Panel -->
+          <div id="panel-stw" class="chrono-panel">
+            <div class="digital-well">
+              <span class="well-tag" id="stw-state-badge">READY</span>
+              <div class="well-digits" id="stw-readout">00:00.00</div>
+            </div>
+            <div class="control-row">
+              <button id="btn-stw-start" class="btn-primary" type="button">Start</button>
+              <button id="btn-stw-lap" class="btn-secondary" type="button">Lap / Split</button>
+              <button id="btn-stw-reset" class="btn-ghost" type="button">Reset</button>
+            </div>
+            <ul id="stw-laps-list" class="laps-list" aria-label="Recorded stopwatch splits"></ul>
+          </div>
+
+          <!-- Countdown Timer Panel -->
+          <div id="panel-tmr" class="chrono-panel hidden">
+            <div class="digital-well">
+              <span class="well-tag" id="tmr-state-badge">SET</span>
+              <div class="well-digits" id="tmr-readout">00:01:00</div>
+            </div>
+            <div class="preset-row" id="tmr-presets" aria-label="Timer presets"></div>
+            <div class="control-row">
+              <button id="btn-tmr-start" class="btn-primary" type="button">Start Timer</button>
+              <button id="btn-tmr-reset" class="btn-ghost" type="button">Reset</button>
+            </div>
+          </div>
+
+          <!-- 3D Hardware Button Legend -->
+          <div class="pusher-map">
+            <div class="pusher-item">
+              <span class="pusher-key">↖ ADJUST</span>
+              <span>Lap / Reset / Preset</span>
+            </div>
+            <div class="pusher-item">
+              <span class="pusher-key">↗ LIGHT</span>
+              <span>Amber LED Toggle</span>
+            </div>
+            <div class="pusher-item">
+              <span class="pusher-key">↙ MODE</span>
+              <span>WT → STW → TMR</span>
+            </div>
+            <div class="pusher-item">
+              <span class="pusher-key">↘ SEARCH</span>
+              <span>Start / Stop</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: DURABILITY -->
+      <section id="section-durability" class="showcase-section align-left">
+        <div class="section-card durability-card" data-ui-interactive>
+          <div class="eyebrow">
+            <span class="tag-chip">05 // ENDURANCE</span>
+            <span class="tag-meta">ENGINEERED FOR DECADES</span>
+          </div>
+          <h2 class="section-title">100M Water Resistance.<br />10-Year Battery.</h2>
+          <p class="section-copy">
+            A four-screw stainless steel caseback, recessed bumper guards, and ultra-low-power quartz
+            architecture make the AE-1200WH an effortless daily companion from ocean swims to international flights.
+          </p>
+
+          <div class="durability-grid">
+            <div class="spec-block">
+              <div class="spec-number">100<span class="spec-unit">m</span></div>
+              <div class="spec-heading">10 BAR Water Resistance</div>
+              <p class="spec-desc">
+                Sealed caseback &amp; recessed pusher gaskets rated for swimming, snorkeling, and heavy rain.
+              </p>
+              <div class="meter-bar" aria-hidden="true">
+                <div class="meter-fill meter-water"></div>
+              </div>
+            </div>
+
+            <div class="spec-block">
+              <div class="spec-number">10<span class="spec-unit">yr</span></div>
+              <div class="spec-heading">CR2025 Lithium Cell</div>
+              <p class="spec-desc">
+                A full decade of continuous timekeeping, alarms, and daily LED illumination on a single cell.
+              </p>
+              <div class="meter-bar" aria-hidden="true">
+                <div class="meter-fill meter-battery"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chassis-specs">
+            <div><span>CASE DIMENSIONS</span><strong>45.0 × 42.1 × 12.5 mm</strong></div>
+            <div><span>CRYSTAL</span><strong>Spherical Resin Glass</strong></div>
+            <div><span>MODULE</span><strong>Casio Quartz 3299 (±30s/mo)</strong></div>
+            <div><span>WEIGHT</span><strong>39 g (Resin) / 91 g (Steel)</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" data-ui-interactive>
+      <div class="footer-inner">
+        <p class="footer-disclaimer">Unofficial fan project, not affiliated with Casio.</p>
+        <p class="footer-meta" id="model-source-badge">3D Engine: Three.js · GSAP ScrollTrigger</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
